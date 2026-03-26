@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jersey Pizzaria</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #dc143c 0%, #b01030 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            letter-spacing: 1px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .user-menu:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: white;
+            color: #dc143c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .user-details h4 {
+            margin: 0;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: white;
+            color: #333;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            min-width: 250px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .user-dropdown.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item strong {
+            color: #dc143c;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .dropdown-item small {
+            color: #999;
+        }
+
+        .logout-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-align: left;
+        }
+
+        .logout-btn:hover {
+            background-color: #cc0000;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #dc143c 0%, #b01030 100%);
+            padding: 15px 20px;
+            display: none;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        .navbar button {
+            padding: 12px 25px;
+            background-color: white;
+            color: #dc143c;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .navbar button:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .navbar button.active {
+            background-color: #dc143c;
+            color: white;
+        }
+
+        .main-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section h2 {
+            color: #dc143c;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+        }
+
+        .item-card:hover {
+            box-shadow: 0 6px 20px rgba(220,20,60,0.15);
+            transform: translateY(-4px);
+        }
+
+        .item-card h3 {
+            color: #dc143c;
+            margin-bottom: 8px;
+            font-size: 1.3em;
+        }
+
+        .item-card p {
+            color: #666;
+            margin: 8px 0;
+            font-size: 0.95em;
+        }
+
+        .price {
+            font-size: 1.5em;
+            color: #28a745;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .size-options, .quantity {
+            margin: 12px 0;
+        }
+
+        .size-options label, .quantity label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .size-options select, .quantity input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+
+        .size-options select:focus, .quantity input:focus {
+            outline: none;
+            border-color: #dc143c;
+            box-shadow: 0 0 0 3px rgba(220,20,60,0.1);
+        }
+
+        .add-btn {
+            width: 100%;
+            background-color: #dc143c;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background-color: #b01030;
+            transform: translateY(-2px);
+        }
+
+        .sidebar {
+            width: 320px;
+            position: sticky;
+            top: 85px;
+            height: fit-content;
+        }
+
+        .selected-items {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+        }
+
+        .selected-items h3 {
+            color: #dc143c;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #dc143c;
+            padding-bottom: 10px;
+        }
+
+        .sidebar-hidden {
+            display: none;
+        }
+
+        #itemsList {
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .selected-item {
+            background-color: #f9f9f9;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            border-left: 4px solid #dc143c;
+        }
+
+        .selected-item button {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background-color 0.3s;
+        }
+
+        .selected-item button:hover {
+            background-color: #cc0000;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-buttons button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .checkout-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .checkout-btn:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+
+        .checkout-section {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 700px;
+            margin: 40px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+        }
+
+        .checkout-section h2 {
+            color: #dc143c;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .login-section {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 40px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+        }
+
+        .login-section h2 {
+            color: #dc143c;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .login-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .login-tabs button {
+            flex: 1;
+            padding: 12px;
+            background-color: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .login-tabs button.active {
+            background-color: #dc143c;
+            color: white;
+            border-color: #dc143c;
+        }
+
+        .order-summary {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #eee;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95em;
+        }
+
+        .order-item:last-child {
+            border-bottom: 2px solid #dc143c;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 10px;
+            padding-top: 15px;
+            color: #dc143c;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #dc143c;
+            box-shadow: 0 0 0 3px rgba(220,20,60,0.1);
+        }
+
+        .delivery-info {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            border-left: 4px solid #28a745;
+        }
+
+        .delivery-info.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .delivery-info strong {
+            color: #1b5e20;
+            font-size: 1.1em;
+        }
+
+        .delivery-info p {
+            color: #2e7d32;
+            margin: 8px 0;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #1b5e20;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-btn:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+
+        .confirm-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #dc143c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #b01030;
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        /* FEEDBACK STARS */
+        .feedback-section {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 700px;
+            margin: 40px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+        }
+
+        .feedback-section h2 {
+            color: #dc143c;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .star {
+            font-size: 3em;
+            cursor: pointer;
+            color: #ddd;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .star:hover, .star.active {
+            color: #ffc107;
+            transform: scale(1.2);
+        }
+
+        .char-count {
+            font-size: 0.85em;
+            color: #999;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .feedback-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #dc143c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .feedback-btn:hover {
+            background-color: #b01030;
+            transform: translateY(-2px);
+        }
+
+        .feedback-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #1b5e20;
+            text-align: center;
+        }
+
+        .feedback-success.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        /* ORDER HISTORY */
+        .order-history-section {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 900px;
+            margin: 40px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #eee;
+        }
+
+        .order-history-section h2 {
+            color: #dc143c;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .order-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .order-history-item {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #dc143c;
+            transition: all 0.3s ease;
+        }
+
+        .order-history-item:hover {
+            box-shadow: 0 4px 12px rgba(220,20,60,0.2);
+            transform: translateX(5px);
+        }
+
+        .order-history-item h4 {
+            color: #dc143c;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .order-history-item p {
+            color: #666;
+            margin: 5px 0;
+            font-size: 0.95em;
+        }
+
+        .order-history-item .order-date {
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 10px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .no-orders {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #dc143c 0%, #b01030 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .checkout-section {
+                padding: 20px;
+            }
+
+            .star {
+                font-size: 2.2em;
+            }
+
+            .user-dropdown {
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🍕 Jersey Pizzaria</h1>
+        <div class="user-info" id="userInfo"></div>
+    </header>
+
+    <div class="navbar">
+        <button class="nav-btn active" onclick="showSection('pizzas', this)">Pizzas</button>
+        <button class="nav-btn" onclick="showSection('bebidas', this)">Bebidas</button>
+        <button class="nav-btn" onclick="showSection('sobremesas', this)">Sobremesas</button>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="content">
+            <!-- LOGIN -->
+            <div id="login" class="section active">
+                <div class="login-section">
+                    <h2>Login / Cadastro</h2>
+                    <div class="login-tabs">
+                        <button class="tab-btn active" onclick="switchTab('login-form')">Login</button>
+                        <button class="tab-btn" onclick="switchTab('register-form')">Cadastro</button>
+                    </div>
+
+                    <div id="error-msg" class="error-msg"></div>
+
+                    <div id="login-form" class="tab-content">
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="loginEmail" placeholder="seu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Senha:</label>
+                            <input type="password" id="loginPassword" placeholder="Sua senha">
+                        </div>
+                        <button class="login-btn" onclick="handleLogin()">Entrar</button>
+                    </div>
+
+                    <div id="register-form" class="tab-content" style="display: none;">
+                        <div class="form-group">
+                            <label>Nome Completo:</label>
+                            <input type="text" id="registerName" placeholder="Seu nome">
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="registerEmail" placeholder="seu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Senha:</label>
+                            <input type="password" id="registerPassword" placeholder="Sua senha">
+                        </div>
+                        <button class="login-btn" onclick="handleRegister()">Cadastrar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PIZZAS -->
+            <div id="pizzas" class="section">
+                <h2>🍕 Pizzas</h2>
+                <div class="items-grid" id="pizzasGrid"></div>
+            </div>
+
+            <!-- BEBIDAS -->
+            <div id="bebidas" class="section">
+                <h2>🥤 Bebidas</h2>
+                <div class="items-grid" id="bebidasGrid"></div>
+            </div>
+
+            <!-- SOBREMESAS -->
+            <div id="sobremesas" class="section">
+                <h2>🍰 Sobremesas</h2>
+                <div class="items-grid" id="sobremesasGrid"></div>
+            </div>
+
+            <!-- FEEDBACK -->
+            <div id="feedback" class="section">
+                <div class="feedback-section">
+                    <h2>⭐ Obrigado pelo seu pedido!</h2>
+                    <div class="feedback-success" id="feedbackSuccess"></div>
+                    
+                    <div class="form-group">
+                        <label>Avaliação:</label>
+                        <div class="star-rating" id="starRating">
+                            <span class="star" onclick="setRating(1)">★</span>
+                            <span class="star" onclick="setRating(2)">★</span>
+                            <span class="star" onclick="setRating(3)">★</span>
+                            <span class="star" onclick="setRating(4)">★</span>
+                            <span class="star" onclick="setRating(5)">★</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Comentário (máximo 500 caracteres):</label>
+                        <textarea id="feedbackText" placeholder="Compartilhe sua experiência..." maxlength="500" rows="6"></textarea>
+                        <div class="char-count"><span id="charCount">0</span>/500</div>
+                    </div>
+
+                    <button class="feedback-btn" onclick="submitFeedback()">Enviar Feedback</button>
+                </div>
+            </div>
+
+            <!-- CHECKOUT -->
+            <div id="checkout" class="section">
+                <div class="checkout-section">
+                    <h2>Resumo do Pedido</h2>
+                    <div class="success-message" id="successMsg"></div>
+                    <div class="order-summary" id="orderSummary"></div>
+
+                    <div class="form-group">
+                        <label>Meio de Pagamento:</label>
+                        <select id="paymentMethod">
+                            <option value="">Selecione...</option>
+                            <option value="credito">Cartão de Crédito</option>
+                            <option value="debito">Cartão de Débito</option>
+                            <option value="pix">PIX</option>
+                            <option value="dinheiro">Dinheiro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>CEP:</label>
+                        <input type="text" id="cep" placeholder="00000-000" maxlength="9">
+                    </div>
+
+                    <button class="confirm-btn" id="confirmBtn" onclick="processOrder()">Confirmar Pedido</button>
+
+                    <div class="delivery-info" id="deliveryInfo">
+                        <strong>✅ Pedido Confirmado!</strong>
+                        <p id="deliveryTime"></p>
+                        <p>Seu pedido será entregue no endereço informado.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="sidebar sidebar-hidden" id="sidebar">
+            <div class="selected-items">
+                <h3>🛒 Pedido</h3>
+                <div id="itemsList"></div>
+                <div class="action-buttons">
+                    <button class="checkout-btn" onclick="goToCheckout()">Finalizar Compra</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Jersey Pizzaria - Sabor Garantido 🍕</p>
+    </footer>
+
+    <script>
+        const pizzas = [
+            { name: 'Margherita', price: 35 },
+            { name: 'Pepperoni', price: 40 },
+            { name: 'Frango com Catupiry', price: 42 },
+            { name: 'Calabresa', price: 38 },
+            { name: 'Quattro Queijos', price: 45 },
+            { name: 'Vegetariana', price: 37 },
+            { name: 'Bacon e Ovos', price: 44 },
+            { name: 'Atum', price: 50 },
+            { name: 'Portuguesa', price: 40 }
+        ];
+
+        const bebidas = [
+            { name: 'Chá Gelado', price: 8 },
+            { name: 'Guaraná', price: 10 },
+            { name: 'Coca-Cola', price: 10 },
+            { name: 'Coca-Zero', price: 10 }
+        ];
+
+        const sobremesas = [
+            { name: 'Brigadeiro Gourmet', price: 8 },
+            { name: 'Beijinho', price: 7 },
+            { name: 'Pudim', price: 10 },
+            { name: 'Romeu e Julieta', price: 12 },
+            { name: 'Pavê', price: 15 }
+        ];
+
+        const feedbackResponses = [
+            "🍕 Seu feedback é muito importante para nós! Volte sempre!",
+            "😊 Obrigado pela avaliação! Nos vemos em breve!",
+            "⭐ Sua opinião nos ajuda a melhorar cada dia mais!",
+            "🎉 Fico feliz que tenha apreciado! Obrigado!",
+            "💬 Adoramos sua mensagem! Sucesso nos futuros pedidos!",
+            "✨ Continue contando com a Jersey Pizzaria!",
+            "🥰 Agradeço de coração pelo feedback!",
+            "🍴 Suas palavras nos motivam a continuar!",
+            "🌟 Seja bem-vindo sempre que quiser!",
+            "👍 Seu apoio significa muito para nós!",
+            "💝 Obrigado por confiar em nossa pizzaria!",
+            "🎊 Continuamos melhorando para você!",
+            "😃 Sua satisfação é nossa prioridade!",
+            "🙏 Muito obrigado pela preferência!",
+            "🌈 Até o próximo pedido delicioso!",
+            "🍽️ Estamos sempre prontos para melhor servir!",
+            "✍️ Seu feedback incentiva nosso time!",
+            "🎯 Continuamos focados em qualidade e sabor!",
+            "💪 Valeu por escolher a Jersey!",
+            "🔥 Seu pedido foi um sucesso!",
+            "👏 Muito obrigado pela confiança!",
+            "🌻 Volte sempre com mais pedidos!",
+            "🚀 Vamos crescer juntos!",
+            "💯 Sua satisfação é garantida!",
+            "🎁 Aproveite os próximos pedidos!",
+            "🌟 Jersey Pizzaria: Tradição e Qualidade!",
+            "📱 Siga-nos para promoções especiais!",
+            "🏆 Você merece o melhor!",
+            "💬 Sua voz importa!",
+            "🎪 Até a próxima Pizza!"
+        ];
+
+        let cart = [];
+        let currentUser = null;
+        let currentRating = 0;
+        let lastOrderData = null;
+
+        function loadUsers() {
+            const users = localStorage.getItem('users');
+            return users ? JSON.parse(users) : [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function loadCurrentUser() {
+            const user = localStorage.getItem('currentUser');
+            return user ? JSON.parse(user) : null;
+        }
+
+        function saveCurrentUser(user) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            currentUser = user;
+            updateUserDisplay();
+        }
+
+        function updateUserDisplay() {
+            const userInfo = document.getElementById('userInfo');
+            if (currentUser) {
+                const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                userInfo.innerHTML = `
+                    <div class="user-menu" onclick="toggleUserDropdown()">
+                        <div class="user-avatar">${initials}</div>
+                        <div class="user-details">
+                            <h4>${currentUser.name}</h4>
+                            <p>${currentUser.email}</p>
+                        </div>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-item" onclick="showUserHistory()">
+                            <strong>📋 Meus Pedidos</strong>
+                            <small>Ver histórico</small>
+                        </div>
+                        <div class="dropdown-item" onclick="showUserFeedbacks()">
+                            <strong>⭐ Minhas Avaliações</strong>
+                            <small>Ver comentários</small>
+                        </div>
+                        <button class="logout-btn" onclick="handleLogout()">🚪 Sair</button>
+                    </div>
+                `;
+            } else {
+                userInfo.innerHTML = '';
+            }
+        }
+
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('show');
+            }
+        }
+
+        function showUserHistory() {
+            displayOrderHistory();
+            showSection('order-history');
+            toggleUserDropdown();
+        }
+
+        function showUserFeedbacks() {
+            displayUserFeedbacks();
+            showSection('user-feedbacks');
+            toggleUserDropdown();
+        }
+
+        function displayUserFeedbacks() {
+            const allFeedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            const userFeedbacks = allFeedbacks.filter(f => f.userEmail === currentUser.email);
+            
+            let html = '<div class="order-history-section"><h2>⭐ Minhas Avaliações</h2>';
+            
+            if (userFeedbacks.length === 0) {
+                html += '<div class="no-orders">Você ainda não deixou nenhuma avaliação</div>';
+            } else {
+                html += '<div class="order-history-list">';
+                userFeedbacks.forEach(fb => {
+                    const randomResponse = feedbackResponses[Math.floor(Math.random() * feedbackResponses.length)];
+                    html += `
+                        <div class="order-history-item">
+                            <h4>${'★'.repeat(fb.rating)}${'☆'.repeat(5-fb.rating)}</h4>
+                            <p><strong>Seu comentário:</strong> "${fb.comment}"</p>
+                            <p style="color: #28a745; margin-top: 10px;"><strong>Resposta da Jersey:</strong> ${randomResponse}</p>
+                            <div class="order-date">📅 ${fb.date}</div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            
+            let fakeSection = document.getElementById('user-feedbacks');
+            if (fakeSection) {
+                fakeSection.remove();
+            }
+            
+            fakeSection = document.createElement('div');
+            fakeSection.id = 'user-feedbacks';
+            fakeSection.className = 'section';
+            fakeSection.innerHTML = html;
+            document.querySelector('.content').appendChild(fakeSection);
+            
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            fakeSection.classList.add('active');
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const errorMsg = document.getElementById('error-msg');
+
+            if (!name || !email || !password) {
+                errorMsg.textContent = '❌ Preencha todos os campos';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            if (password.length < 4) {
+                errorMsg.textContent = '❌ Senha deve ter pelo menos 4 caracteres';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            const users = loadUsers();
+            if (users.find(u => u.email === email)) {
+                errorMsg.textContent = '❌ Email já cadastrado';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            const newUser = { id: Date.now(), name, email, password };
+            users.push(newUser);
+            saveUsers(users);
+
+            errorMsg.classList.remove('show');
+            errorMsg.textContent = '✅ Cadastro realizado! Faça login agora.';
+            errorMsg.classList.add('show');
+            document.getElementById('registerName').value = '';
+            document.getElementById('registerEmail').value = '';
+            document.getElementById('registerPassword').value = '';
+
+            setTimeout(() => switchTab('login-form'), 1500);
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorMsg = document.getElementById('error-msg');
+
+            if (!email || !password) {
+                errorMsg.textContent = '❌ Preencha email e senha';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            const users = loadUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (!user) {
+                errorMsg.textContent = '❌ Email ou senha incorretos';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            errorMsg.classList.remove('show');
+            saveCurrentUser(user);
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.querySelector('.navbar').style.display = 'flex';
+            renderItems(pizzas, 'pizzasGrid', 'pizzas');
+            renderItems(bebidas, 'bebidasGrid', 'bebidas');
+            renderItems(sobremesas, 'sobremesasGrid', 'sobremesas');
+            showSection('pizzas');
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            updateUserDisplay();
+            cart = [];
+            updateCartDisplay();
+            document.querySelector('.navbar').style.display = 'none';
+            showSection('login');
+            document.getElementById('sidebar').classList.add('sidebar-hidden');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function renderItems(items, gridId, category) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = items.map((item, index) => `
+                <div class="item-card">
+                    <h3>${item.name}</h3>
+                    <div class="price">R$ ${item.price.toFixed(2)}</div>
+                    ${category === 'pizzas' ? `
+                        <div class="size-options">
+                            <label>Tamanho:</label>
+                            <select id="size-${index}">
+                                <option value="pequeno">Pequeno (+R$0)</option>
+                                <option value="medio">Médio (+R$5)</option>
+                                <option value="grande">Grande (+R$10)</option>
+                            </select>
+                        </div>
+                    ` : ''}
+                    <div class="quantity">
+                        <label>Quantidade:</label>
+                        <input type="number" id="qty-${index}" value="1" min="1" max="10">
+                    </div>
+                    <button class="add-btn" onclick="addToCart('${category}', ${index})">Adicionar ao Pedido</button>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(category, index) {
+            const items = category === 'pizzas' ? pizzas : category === 'bebidas' ? bebidas : sobremesas;
+            const item = items[index];
+            const qty = parseInt(document.getElementById(`qty-${index}`).value);
+            
+            let price = item.price;
+            let size = '';
+            
+            if (category === 'pizzas') {
+                size = document.getElementById(`size-${index}`).value;
+                const sizePrice = size === 'pequeno' ? 0 : size === 'medio' ? 5 : 10;
+                price += sizePrice;
+            }
+            
+            cart.push({
+                name: item.name + (size ? ` (${size})` : ''),
+                price: price,
+                qty: qty,
+                total: price * qty
+            });
+            
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const itemsList = document.getElementById('itemsList');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (cart.length === 0) {
+                itemsList.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Nenhum item adicionado</p>';
+                sidebar.classList.add('sidebar-hidden');
+                return;
+            }
+
+            sidebar.classList.remove('sidebar-hidden');
+            
+            itemsList.innerHTML = cart.map((item, index) => `
+                <div class="selected-item">
+                    <span>${item.name} x${item.qty} - R$${item.total.toFixed(2)}</span>
+                    <button onclick="removeFromCart(${index})">Remover</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function showSection(sectionId, button) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.classList.add('active');
+            }
+            
+            if (button) {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+            }
+
+            if (sectionId === 'order-history') {
+                displayOrderHistory();
+            }
+        }
+
+        function goToCheckout() {
+            if (!currentUser) {
+                alert('❌ Faça login para finalizar a compra');
+                showSection('login');
+                return;
+            }
+
+            if (cart.length === 0) {
+                alert('❌ Adicione itens ao pedido');
+                return;
+            }
+            showSection('checkout');
+            updateCheckoutDisplay();
+            document.getElementById('paymentMethod').disabled = false;
+            document.getElementById('cep').disabled = false;
+            document.getElementById('confirmBtn').disabled = false;
+            document.getElementById('successMsg').classList.remove('show');
+            document.getElementById('deliveryInfo').classList.remove('show');
+        }
+
+        function updateCheckoutDisplay() {
+            const total = cart.reduce((sum, item) => sum + item.total, 0);
+            document.getElementById('orderSummary').innerHTML = cart.map(item => `
+                <div class="order-item">
+                    <span>${item.name} x${item.qty}</span>
+                    <span>R$${item.total.toFixed(2)}</span>
+                </div>
+            `).join('') + `
+                <div class="order-item">
+                    <span>TOTAL</span>
+                    <span>R$${total.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function processOrder() {
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const cep = document.getElementById('cep').value;
+            
+            if (!paymentMethod) {
+                alert('Selecione um meio de pagamento');
+                return;
+            }
+            
+            if (!cep || cep.length < 8) {
+                alert('Digite um CEP válido');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.total, 0);
+            const paymentText = {
+                'credito': 'Cartão de Crédito',
+                'debito': 'Cartão de Débito',
+                'pix': 'PIX',
+                'dinheiro': 'Dinheiro'
+            }[paymentMethod];
+            
+            const deliveryTime = Math.floor(Math.random() * 21) + 10;
+            
+            const order = {
+                id: Date.now(),
+                date: new Date().toLocaleString('pt-BR'),
+                items: [...cart],
+                total: total,
+                payment: paymentText,
+                cep: cep,
+                deliveryTime: deliveryTime,
+                status: 'Concluído'
+            };
+
+            let orders = JSON.parse(localStorage.getItem(`orders_${currentUser.email}`) || '[]');
+            orders.unshift(order);
+            localStorage.setItem(`orders_${currentUser.email}`, JSON.stringify(orders));
+
+            lastOrderData = order;
+            
+            document.getElementById('successMsg').classList.add('show');
+            document.getElementById('successMsg').textContent = `✅ Pedido confirmado! Pagamento via ${paymentText}`;
+            
+            document.getElementById('deliveryInfo').classList.add('show');
+            document.getElementById('deliveryTime').textContent = `⏱️ Tempo de entrega: ${deliveryTime} minutos`;
+            
+            document.getElementById('paymentMethod').disabled = true;
+            document.getElementById('cep').disabled = true;
+            document.getElementById('confirmBtn').disabled = true;
+
+            cart = [];
+            updateCartDisplay();
+
+            setTimeout(() => {
+                showFeedbackSection();
+            }, 3000);
+        }
+
+        function showFeedbackSection() {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('feedback').classList.add('active');
+            document.getElementById('feedbackSuccess').classList.remove('show');
+            currentRating = 0;
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('charCount').textContent = '0';
+            document.querySelectorAll('.star').forEach(star => star.classList.remove('active'));
+        }
+
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const feedbackText = document.getElementById('feedbackText');
+            feedbackText.addEventListener('input', (e) => {
+                document.getElementById('charCount').textContent = e.target.value.length;
+            });
+        });
+
+        function submitFeedback() {
+            if (currentRating === 0) {
+                alert('⭐ Selecione uma avaliação');
+                return;
+            }
+
+            const feedback = {
+                userId: currentUser.id,
+                userEmail: currentUser.email,
+                userName: currentUser.name,
+                rating: currentRating,
+                comment: document.getElementById('feedbackText').value,
+                date: new Date().toLocaleString('pt-BR')
+            };
+
+            let feedbacks = JSON.parse(localStorage.getItem('feedbacks') || '[]');
+            feedbacks.push(feedback);
+            localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+
+            const randomResponse = feedbackResponses[Math.floor(Math.random() * feedbackResponses.length)];
+            
+            document.getElementById('feedbackSuccess').classList.add('show');
+            document.getElementById('feedbackSuccess').textContent = randomResponse;
+
+            currentRating = 0;
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('charCount').textContent = '0';
+            document.querySelectorAll('.star').forEach(star => star.classList.remove('active'));
+
+            setTimeout(() => {
+                document.getElementById('feedbackSuccess').classList.remove('show');
+                showSection('pizzas');
+                document.getElementById('paymentMethod').value = '';
+                document.getElementById('cep').value = '';
+            }, 3000);
+        }
+
+        function displayOrderHistory() {
+            if (!currentUser) {
+                document.getElementById('orderHistoryList').innerHTML = '<div class="no-orders">Faça login para ver seu histórico de pedidos</div>';
+                return;
+            }
+
+            let orders = JSON.parse(localStorage.getItem(`orders_${currentUser.email}`) || '[]');
+            
+            if (orders.length === 0) {
+                if (!document.getElementById('orderHistoryList')) return;
+                document.getElementById('orderHistoryList').innerHTML = '<div class="no-orders">Você ainda não fez nenhum pedido</div>';
+                return;
+            }
+
+            orders = orders.slice(0, 10);
+
+            if (!document.getElementById('orderHistoryList')) return;
+            document.getElementById('orderHistoryList').innerHTML = orders.map((order, index) => `
+                <div class="order-history-item">
+                    <h4>Pedido #${order.id}</h4>
+                    <p><strong>Itens:</strong> ${order.items.map(item => `${item.name} (x${item.qty})`).join(', ')}</p>
+                    <p><strong>Total:</strong> R$${order.total.toFixed(2)}</p>
+                    <p><strong>Pagamento:</strong> ${order.payment}</p>
+                    <p><strong>CEP:</strong> ${order.cep}</p>
+                    <p><strong>Tempo de Entrega:</strong> ${order.deliveryTime} minutos</p>
+                    <p><strong>Status:</strong> ✅ ${order.status}</p>
+                    <div class="order-date">📅 ${order.date}</div>
+                </div>
+            `).join('');
+        }
+
+        // Criar seção falsa de ordem-história
+        const orderHistorySection = document.createElement('div');
+        orderHistorySection.id = 'order-history';
+        orderHistorySection.className = 'section';
+        orderHistorySection.innerHTML = `
+            <div class="order-history-section">
+                <h2>📋 Meus Pedidos</h2>
+                <div id="orderHistoryList" class="order-history-list"></div>
+            </div>
+        `;
+        document.querySelector('.content').appendChild(orderHistorySection);
+
+        currentUser = loadCurrentUser();
+        updateUserDisplay();
+
+        if (!currentUser) {
+            showSection('login');
+        } else {
+            renderItems(pizzas, 'pizzasGrid', 'pizzas');
+            renderItems(bebidas, 'bebidasGrid', 'bebidas');
+            renderItems(sobremesas, 'sobremesasGrid', 'sobremesas');
+        }
+
+        updateCartDisplay();
+    </script>
+</body>
+</html>
